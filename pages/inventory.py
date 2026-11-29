@@ -1,7 +1,8 @@
 import customtkinter as ctk
 from tkinter import messagebox
-
 from database import get_products, add_product, delete_product, update_product  
+
+LOW_STOCK_THRESHOLD = 5
 
 class InventoryPage(ctk.CTkFrame):
 
@@ -182,14 +183,31 @@ class InventoryPage(ctk.CTkFrame):
             text=str(len(products))
         )
 
+
+        
+        
         # Create a card for each product
         for product_id, name, price, stock in products:
-
+        
             product_row = ctk.CTkFrame(
-                self.products_list_frame,
-                corner_radius=10
-            )
+                    self.products_list_frame,
+                    corner_radius=10,
+                    border_width=1,
+                    border_color=("gray75", "gray35")   
+                )
             product_row.pack(fill="x", padx=8, pady=6)
+
+            if stock <= LOW_STOCK_THRESHOLD:
+                low_stock_label = ctk.CTkLabel(
+                    product_row,
+                    text="LOW STOCK",
+                    text_color="#D9534F",
+                    font=ctk.CTkFont(size=12, weight="bold")
+                )
+                low_stock_label.pack(anchor="w", padx=15)
+
+
+
 
             product_name = ctk.CTkLabel(
                 product_row,

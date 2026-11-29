@@ -181,4 +181,45 @@ def create_sale(cart, products, total, discount):
     finally:
         conn.close()
 
-    
+
+
+def get_sales():
+    conn = get_connection()
+    cursor = conn.cursor()
+
+
+    cursor.execute("""
+        SELECT 
+            sales.id,
+            sales.sale_date,
+            SUM(sale_items.quantity),
+            sales.total,
+            sales.discount
+        FROM sales
+        JOIN sale_items
+        ON sales.id = sale_items.sale_id
+        GROUP BY sales.id
+        ORDER BY  sales.sale_date DESC
+    """)
+
+    sales = cursor.fetchall()
+
+    conn.close()
+
+    return sales
+
+
+def get_sale_items(sale_id):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        SELECT product_name, price, quantity
+        FROM sale_items
+        WHERE sale_id = ?
+    """, (sale_id,))
+
+    items = cursor.fetchall()
+    conn.close()
+
+    return items 

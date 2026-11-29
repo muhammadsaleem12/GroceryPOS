@@ -3,6 +3,8 @@ from pages.inventory import InventoryPage
 from database import create_tables
 from pages.pos import POSPage
 from pages.dashboard import DashboardPage
+from pages.sales import SalesPage
+
 
 create_tables()
 
@@ -34,6 +36,14 @@ inventory_page = InventoryPage(
 )
 
 pos_page.on_sale_completed = inventory_page.load_inventory
+
+def refresh_after_sale():
+    inventory_page.load_inventory()
+    sales_page.load_sales()
+
+pos_page.on_sale_completed = refresh_after_sale
+
+sales_page = SalesPage(main_content)
 
 #---TOUCHPAD SCROLLING WORKAROUND---
 
@@ -73,6 +83,16 @@ def trackpad_scroll(event):
             and y <= pointer_y <= y + height
         )
 
+
+    # Transaction details popup
+    if hasattr(sales_page, "details_canvas"):
+        details_canvas = sales_page.details_canvas
+
+        if details_canvas.winfo_exists():
+            if pointer_over(details_canvas):
+                details_canvas.yview_scroll(-delta_y, "units")
+                return "break"
+
     # POS page
     if pos_page.winfo_ismapped():
 
@@ -96,6 +116,15 @@ def trackpad_scroll(event):
 
         if pointer_over(inventory_canvas):
             inventory_canvas.yview_scroll(-delta_y, "units")
+            return "break"
+
+    # Sales page
+    if sales_page.winfo_ismapped():
+
+        sales_canvas = sales_page.records_frame._parent_canvas
+
+        if pointer_over(sales_canvas):
+            sales_canvas.yview_scroll(-delta_y, "units")
             return "break"
 
 app.bind_all(
@@ -140,7 +169,8 @@ inventory.pack(pady=15)
 
 sales = ctk.CTkButton(
     sidebar, 
-    text="Sales"
+    text="Sales",
+    command=lambda: show_page(sales_page)
 )
 sales.pack(pady=15)
 
