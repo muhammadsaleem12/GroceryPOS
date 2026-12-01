@@ -30,16 +30,23 @@ main_content.pack(side="right", fill="both", expand=True)
 dashboard_page = DashboardPage(main_content)
 pos_page = POSPage(main_content)
 
+def refresh_after_inventory_change():
+    pos_page.load_products()
+    dashboard_page.load_dashboard_data()
+
+
 inventory_page = InventoryPage(
     main_content,
-    on_products_changed=pos_page.load_products
+    on_products_changed=refresh_after_inventory_change
 )
 
-pos_page.on_sale_completed = inventory_page.load_inventory
+
+
 
 def refresh_after_sale():
     inventory_page.load_inventory()
     sales_page.load_sales()
+    dashboard_page.load_dashboard_data()
 
 pos_page.on_sale_completed = refresh_after_sale
 
@@ -149,28 +156,28 @@ heading.pack(pady=30)
 dashboard = ctk.CTkButton(
     sidebar, 
     text="Dashboard", 
-    command=lambda: show_page(dashboard_page)
+    command=lambda: show_page(dashboard_page, dashboard)
 )
 dashboard.pack(pady=15)
 
 pos = ctk.CTkButton(
     sidebar, 
     text="Point Of Sale", 
-    command=lambda: show_page(pos_page)
+    command=lambda: show_page(pos_page, pos)
 )
 pos.pack(pady=15)
 
 inventory = ctk.CTkButton(
     sidebar, 
     text="Inventory",
-    command=lambda: show_page(inventory_page)
+    command=lambda: show_page(inventory_page, inventory)
 )
 inventory.pack(pady=15)
 
 sales = ctk.CTkButton(
     sidebar, 
     text="Sales",
-    command=lambda: show_page(sales_page)
+    command=lambda: show_page(sales_page, sales)
 )
 sales.pack(pady=15)
 
@@ -182,11 +189,27 @@ sales.pack(pady=15)
 
 
 # FUNCTION TO HIDE ALL EXISTING WIDGETS AND DISPLAY THE SELECTED ONE.
-def show_page(page):
+def show_page(page, active_button):
     for widget in main_content.winfo_children():
         widget.pack_forget()
 
     page.pack(fill="both", expand=True)
+
+    navigation_buttons = [dashboard, pos, inventory, sales]
+
+    for button in navigation_buttons:
+        button.configure(
+            fg_color="gray",
+            text_color=("white", "white")
+        )
+
+    active_button.configure(
+        fg_color=("#1C67CA", "#1C67CA"),
+        text_color=("#FFFFFF", "#FFFFFF")
+    )
+
+
+show_page(dashboard_page, dashboard)    
 
 
 

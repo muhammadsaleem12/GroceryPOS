@@ -84,6 +84,41 @@ class SalesPage(ctk.CTkFrame):
         )
         history_title.pack(anchor="w", padx=15, pady=15)
 
+        # Sales search bar
+        search_frame = ctk.CTkFrame(
+            history_frame,
+            fg_color="transparent"
+        )
+        search_frame.pack(fill="x", padx=15, pady=5)
+
+        self.search_entry = ctk.CTkEntry(
+            search_frame,
+            placeholder_text="Search by Sale ID or date...",
+            width=280, 
+            height=35
+        )
+        self.search_entry.pack(side="left", padx=(0, 10))
+
+        search_button = ctk.CTkButton(
+            search_frame,
+            text="Search",
+            width=90,
+            command=self.search_sales
+        )
+        search_button.pack(side="left")
+
+        clear_button = ctk.CTkButton(
+            search_frame,
+            text="Clear",
+            width=70,
+            fg_color="gray",
+            hover_color="gray30",
+            command=self.clear_search
+        )
+        clear_button.pack(side="left", padx=10)
+
+        
+
 
         # Table Header 
         table_header = ctk.CTkFrame(
@@ -117,16 +152,18 @@ class SalesPage(ctk.CTkFrame):
 
 
 
-    def load_sales(self):
+    def load_sales(self, filtered_sales=None):
 
         for widget in self.records_frame.winfo_children():
             widget.destroy()
 
-        sales = get_sales()
+        all_sales = get_sales()
+
+        sales = filtered_sales if filtered_sales is not None else all_sales 
 
         # Update summary cards
-        total_revenue = sum(sale[3] for sale in sales)
-        total_transactions = len(sales)
+        total_revenue = sum(sale[3] for sale in all_sales)
+        total_transactions = len(all_sales)
 
         average_sale = (
             total_revenue / total_transactions
@@ -137,7 +174,7 @@ class SalesPage(ctk.CTkFrame):
 
         self.revenue_value.configure(text=f"${total_revenue:.2f}")
         self.transactions_value.configure(text=str(total_transactions))
-        self.average_value.configure(text=f"{average_sale:.2f}")
+        self.average_value.configure(text=f"${average_sale:.2f}")
 
 
 
@@ -200,6 +237,28 @@ class SalesPage(ctk.CTkFrame):
                 padx=5,
                 pady=5
             )
+
+    def search_sales(self):
+        search_text = self.search_entry.get().strip().lower()
+
+        if not search_text:
+            self.load_sales()
+            return
+
+        all_sales = get_sales()
+
+        filtered_sales = [
+            sale for sale in all_sales
+            if search_text in str(sale[0]).lower()
+            or search_text in sale[1].lower()
+        ]
+
+        self.load_sales(filtered_sales)
+
+
+    def clear_search(self):
+        self.search_entry.delete(0, "end")
+        self.load_sales()
 
 
 

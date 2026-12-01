@@ -135,6 +135,14 @@ class InventoryPage(ctk.CTkFrame):
             messagebox.showerror("Error", "Please fill in all fields!")
             return
 
+        for product in get_products():
+            if product[1].strip().lower() == name.lower():
+                messagebox.showwarning(
+                    "Duplicate Product",
+                    "This product already exists!"
+                )
+                return
+
         try:
             price = float(price)
             stock = int(stock)

@@ -1,4 +1,6 @@
 import customtkinter as ctk
+from database import get_sales, get_products
+from datetime import datetime
 
 
 class DashboardPage(ctk.CTkFrame):
@@ -22,18 +24,91 @@ class DashboardPage(ctk.CTkFrame):
         )
         cards_container.pack(fill="x", padx=20, pady=20)
 
+        for column in range(4):
+            cards_container.grid_columnconfigure(column, weight=1)
+
+        # ------ LOW STOCK CARD ------
+        low_stock_card = ctk.CTkFrame(
+            cards_container,
+            width=180,
+            height=110,
+            fg_color="#FFFFFF",
+            corner_radius=12,
+            border_width=1
+        )
+        low_stock_card.grid(row=0, column=0, padx=20, pady=10, sticky="nsew")
+        low_stock_card.pack_propagate(False)
+
+        low_stock_heading = ctk.CTkLabel(
+            low_stock_card,
+            text="Low Stock Items",
+            font=ctk.CTkFont(size=12, weight="bold")
+        )
+        low_stock_heading.pack(pady=(12, 4))
+
+        self.low_stock_value = ctk.CTkLabel(
+            low_stock_card,
+            text="0",
+            font=ctk.CTkFont(size=24, weight="bold"),
+            text_color="#DC2626"
+        )
+        self.low_stock_value.pack(pady=4)
+
+        low_stock_description = ctk.CTkLabel(
+            low_stock_card,
+            wraplength=140,
+            text="Products needing restocking",
+            font=ctk.CTkFont(size=12, weight="bold")
+        )
+        low_stock_description.pack(pady=2)
+
+        # ------ TOTAL PRODUCTS CARD ------
+        products_card = ctk.CTkFrame(
+            cards_container,
+            width=180,
+            height=110,
+            fg_color="#FFFFFF",
+            corner_radius=12,
+            border_width=1
+        )
+        products_card.grid(row=0, column=1, padx=20, pady=10, sticky="nsew")
+        products_card.pack_propagate(False)
+
+        products_heading = ctk.CTkLabel(
+            products_card,
+            wraplength=140,
+            text="Total Products",
+            font=ctk.CTkFont(size=12, weight="bold")
+        )
+        products_heading.pack(pady=(12, 4))
+
+        self.products_value = ctk.CTkLabel(
+            products_card,
+            text="0",
+            font=ctk.CTkFont(size=24, weight="bold")
+        )
+        self.products_value.pack(pady=4)
+
+        products_description = ctk.CTkLabel(
+            products_card,
+            wraplength=140,
+            text="Products in inventory",
+            font=ctk.CTkFont(size=12, weight="bold")
+        )
+        products_description.pack(pady=4)
+
 
 
         #------SALES_CARD------
         sales_card = ctk.CTkFrame(
             cards_container, 
-            width=250, 
-            height=130, 
+            width=180, 
+            height=110, 
             fg_color="#FFFFFF", 
             corner_radius=12, 
             border_width=1
         )
-        sales_card.pack(side="left", pady=20, padx=20, anchor="n")
+        sales_card.grid(row=0, column=2, padx=20, pady=10, sticky="nsew")
         sales_card.pack_propagate(False)
 
         first_s = ctk.CTkLabel(
@@ -43,17 +118,17 @@ class DashboardPage(ctk.CTkFrame):
         )
         first_s.pack(pady=(12, 4))
 
-        second_s = ctk.CTkLabel(
+        self.sales_value = ctk.CTkLabel(
             sales_card, 
             text="$0.00",
             font=ctk.CTkFont(size=24, weight="bold")
         )
-        second_s.pack(pady=4)
+        self.sales_value.pack(pady=4)
 
         third_s = ctk.CTkLabel(
             sales_card, 
             text="Today's total revenue", 
-            wraplength=180, 
+            wraplength=140, 
             justify="center", 
             font=ctk.CTkFont(size=12, weight="bold")
         )
@@ -64,13 +139,13 @@ class DashboardPage(ctk.CTkFrame):
         #------TRANSACTIONS_CARD------
         transactions_card = ctk.CTkFrame(
             cards_container, 
-            width=250, 
-            height=130, 
+            width=180, 
+            height=110, 
             fg_color="#FFFFFF", 
             corner_radius=12, 
             border_width=1
         )
-        transactions_card.pack(side="left", pady=20, padx=20, anchor="n")
+        transactions_card.grid(row=0, column=3, padx=20, pady=10, sticky="nsew")
         transactions_card.pack_propagate(False)
 
         first_t = ctk.CTkLabel(
@@ -80,12 +155,12 @@ class DashboardPage(ctk.CTkFrame):
         )
         first_t.pack(pady=(12, 4))
 
-        second_t = ctk.CTkLabel(
+        self.transactions_value = ctk.CTkLabel(
             transactions_card, 
             text="0", 
             font=ctk.CTkFont(size=24, weight="bold")
         )
-        second_t.pack(pady=(4))
+        self.transactions_value.pack(pady=4)
 
         third_t = ctk.CTkLabel(
             transactions_card, 
@@ -123,23 +198,58 @@ class DashboardPage(ctk.CTkFrame):
 
 
         #------RECENT_SALES_TRANSACTIONS------
-        recent_sales_t1 = ctk.CTkLabel(
-            recent_sales_frame, 
-            text="Receipt #001 | Walk-in | Rs. 1,500", 
-            font=ctk.CTkFont(size=12, weight="bold")
+        self.recent_sales_list = ctk.CTkFrame(
+            recent_sales_frame,
+            fg_color="transparent"
         )
-        recent_sales_t1.pack(pady=(4))
+        self.recent_sales_list.pack(
+            fill="both",
+            expand=True,
+            padx=15,
+            pady=5
+        )
 
-        recent_sales_t2 = ctk.CTkLabel(
-            recent_sales_frame, 
-            text="Receipt #002 | Walk-in | Rs. 850", 
-            font=ctk.CTkFont(size=12, weight="bold")
-        )
-        recent_sales_t2.pack(pady=(4))
+        self.load_dashboard_data()
 
-        recent_sales_t3 = ctk.CTkLabel(
-            recent_sales_frame, 
-            text="Receipt #003 | Walk-in | Rs. 2,200", 
-            font=ctk.CTkFont(size=12, weight="bold")
+
+
+
+    def load_dashboard_data(self):
+
+        all_sales = get_sales()
+        recent_sales = all_sales[:5]
+
+        for widget in self.recent_sales_list.winfo_children():
+            widget.destroy()
+
+        for sale_id, sale_date, item_count, total, discount in recent_sales:
+            sale_label = ctk.CTkLabel(
+                self.recent_sales_list,
+                text=f"Sale #{sale_id}  |  {sale_date}  |  ${total:.2f}",
+                font=ctk.CTkFont(size=13, weight="bold")
+            )
+            sale_label.pack(pady=5)
+
+        all_products = get_products()
+
+        total_products = len(all_products)
+
+        low_stock_items = sum(
+            1 for product in all_products
+            if product[3] <= 5
         )
-        recent_sales_t3.pack(pady=(4))
+        self.low_stock_value.configure(text=str(low_stock_items))
+        self.products_value.configure(text=str(total_products))
+
+        today = datetime.now().strftime("%Y-%m-%d")
+
+        today_sales = [
+            sale for sale in all_sales
+            if sale[1].startswith(today)
+        ]
+
+        total_revenue = sum(sale[3] for sale in today_sales)
+        total_transactions = len(today_sales)
+
+        self.sales_value.configure(text=f"${total_revenue:.2f}")
+        self.transactions_value.configure(text=str(total_transactions))

@@ -228,11 +228,11 @@ class POSPage(ctk.CTkFrame):
                 "stock": stock
             }
 
-            self.cart = {
-                product_id: quantity
-                for product_id, quantity in self.cart.items()
-                if product_id in self.products
-            }
+        self.cart = {
+            product_id: quantity
+            for product_id, quantity in self.cart.items()
+            if product_id in self.products
+        }
 
         # Create product buttons
         self.product_buttons.clear()
@@ -383,13 +383,13 @@ class POSPage(ctk.CTkFrame):
     def checkout(self):
 
         if not self.cart:
-            print("Cart is empty!")
+            messagebox.showwarning("Empty Cart", "Please add products before checkout.")
             return
 
         total = self.calculate_total()
 
         if total <= 0:
-            print("Invalid checkout total!")
+            messagebox.showwarning("Invalid Total", "Checkout total must be greater than zero.")
             return
 
         discount = self.calculate_discount()
